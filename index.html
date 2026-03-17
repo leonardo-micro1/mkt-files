@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marketing — Approval Order</title>
+<style>
+  :root {
+    --primary: #059669;
+    --primary-bg: #d1fae5;
+    --accent: #047857;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f8fafc; color: #1e293b; padding: 2rem 2rem 4rem;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .header { text-align: center; margin-bottom: 1.5rem; }
+  .header h1 { font-size: 1.6rem; color: var(--primary); margin-bottom: .25rem; }
+  .header .subtitle { color: #64748b; font-size: .88rem; line-height: 1.5; max-width: 720px; margin: 0 auto; }
+  .stats {
+    display: flex; gap: .8rem; justify-content: center; margin-top: .7rem; flex-wrap: wrap;
+  }
+  .stat {
+    font-size: .8rem; font-weight: 600; padding: .3rem .8rem;
+    border-radius: 999px; background: var(--primary-bg); color: var(--accent);
+  }
+  .legend {
+    display: flex; gap: 1.2rem; justify-content: center; margin-bottom: 1.8rem;
+    flex-wrap: wrap; font-size: .76rem; color: #64748b;
+  }
+  .legend > span { display: flex; align-items: center; gap: .3rem; }
+  .tier { margin-bottom: .3rem; }
+  .tier-header {
+    display: flex; align-items: center; gap: .8rem;
+    background: var(--primary-bg); padding: .7rem 1rem; border-radius: 10px;
+    margin-bottom: .7rem;
+  }
+  .tier-badge {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--primary);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .95rem; flex-shrink: 0;
+  }
+  .tier-text { flex: 1; }
+  .tier-title { font-size: 1rem; font-weight: 700; color: var(--accent); }
+  .tier-hint { font-size: .78rem; color: #64748b; margin-top: .1rem; }
+  .tier-meta { display: flex; gap: .4rem; flex-shrink: 0; }
+  .meta-pill {
+    font-size: .72rem; font-weight: 600; padding: .2rem .55rem;
+    border-radius: 999px; background: #fff; color: var(--accent);
+    border: 1px solid var(--primary-bg);
+  }
+  .flow-arrow {
+    display: flex; flex-direction: column; align-items: center;
+    color: var(--primary); opacity: .4; margin: .3rem 0 .7rem;
+    font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
+  }
+  .clusters {
+    display: flex; flex-direction: column; gap: .7rem; margin-bottom: .5rem;
+    padding: 0 .25rem;
+  }
+  .cluster {
+    border-radius: 10px; padding: .6rem; background: var(--cluster-bg, #f8fafc);
+    border: 1px solid #e2e8f0;
+  }
+  .cluster-multi {
+    border: 2px dashed #94a3b8; background: var(--cluster-bg, #f8fafc);
+  }
+  .cluster-label {
+    font-size: .72rem; font-weight: 700; color: #64748b; text-transform: uppercase;
+    letter-spacing: .05em; margin-bottom: .4rem; padding-left: .3rem;
+  }
+  .cluster-files {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: .6rem;
+  }
+  .file-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: .75rem .85rem; transition: box-shadow .15s, transform .1s;
+  }
+  .file-card:hover { box-shadow: 0 3px 14px rgba(0,0,0,.06); transform: translateY(-1px); }
+  .file-header {
+    display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-bottom: .3rem;
+  }
+  .file-id { font-weight: 700; font-size: .92rem; color: var(--primary); }
+  .file-type {
+    font-size: .66rem; background: #f1f5f9; color: #475569;
+    padding: .1rem .35rem; border-radius: 4px; font-weight: 600;
+  }
+  .degree-badge {
+    font-size: .66rem; background: var(--primary-bg); color: var(--accent);
+    padding: .1rem .35rem; border-radius: 4px; font-weight: 600; margin-left: auto;
+  }
+  .desc { font-size: .78rem; color: #475569; line-height: 1.4; margin-bottom: .4rem; }
+  .refs-label {
+    font-size: .66rem; font-weight: 600; color: #94a3b8; text-transform: uppercase;
+    letter-spacing: .04em; margin-bottom: .2rem;
+  }
+  .refs { display: flex; flex-wrap: wrap; gap: .2rem; }
+  .rel-tag {
+    font-size: .66rem; padding: .1rem .35rem; border-radius: 4px;
+    font-weight: 500; cursor: default; transition: background .1s;
+  }
+  .rel-tag small { opacity: .6; }
+  .rel-same-tier { background: #dbeafe; color: #1e40af; }
+  .rel-same-tier:hover { background: #bfdbfe; }
+  .rel-prev-tier { background: #dcfce7; color: #166534; }
+  .rel-prev-tier:hover { background: #bbf7d0; }
+  .rel-next-tier { background: #fee2e2; color: #991b1b; }
+  .rel-next-tier:hover { background: #fecaca; }
+  .rel-cross { background: #fef3c7; color: #92400e; border: 1px dashed #fbbf24; }
+  .rel-cross:hover { background: #fde68a; }
+  .no-refs { font-size: .72rem; color: #94a3b8; font-style: italic; }
+
+  @media (max-width: 800px) {
+    .cluster-files { grid-template-columns: 1fr; }
+    body { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Marketing — Approval Order</h1>
+    <p class="subtitle">
+      Approve from <strong>top to bottom</strong>. Each tier groups files by dependency
+      depth — hub documents with the most connections appear first as ground truth.
+      <strong>Dashed-border clusters</strong> are tightly connected files that should be
+      reviewed together for consistency.
+    </p>
+    <div class="stats">
+      <span class="stat">50 files</span>
+      <span class="stat">6 tiers</span>
+      <span class="stat">45 clusters</span>
+    </div>
+  </div>
+  <div class="legend">
+    <span><span class="rel-tag rel-same-tier">XX-##</span> Same tier (review together)</span>
+    <span><span class="rel-tag rel-prev-tier">XX-##</span> Previous tier (ground truth)</span>
+    <span><span class="rel-tag rel-next-tier">XX-##</span> Later tier</span>
+    <span><span class="rel-tag rel-cross">XX-##</span> Cross-domain</span>
+  </div>
+
+
+        <div class="tier">
+            <div class="tier-header">
+                <div class="tier-badge">1</div>
+                <div class="tier-text">
+                    <div class="tier-title">Tier 1 of 6</div>
+                    <div class="tier-hint">Hub documents with the most connections. They set the ground truth foundation — approve them first.</div>
+                </div>
+                <div class="tier-meta">
+                    <span class="meta-pill">7 files</span>
+                    <span class="meta-pill">7 clusters</span>
+                </div>
+            </div>
+            <div class="clusters">
+            <div class="cluster " style="--cluster-bg: #eff6ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-01</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">10 links</span>
+                    </div>
+                    <p class="desc">Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should include a positioning map plotting Reno</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="Go-to-market plan for the Renova launch. Three phases (pre-launch, launch, sustain), channel strategy (DTC, Amazon, Whole Foods, Target), pricing framework, pro">MKT-02 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Summary of consumer research Meridian commissioned on sustainable packaging attitudes. 2,400 US consumers surveyed. Key findings on willingness to pay, trust in">MKT-03 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Competitive analysis of the sustainable consumer packaging market. Profiles 8 competitors (Novamont, TIPA, BioPak, Vegware, World Centric, Repurpose, Eco-Produc">MKT-08 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Draft v2 of the Renova brand guidelines. Logo usage, color palette with hex codes, typography, photography style, tone of voice, and application examples.">MKT-09 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="The master strategy deck James Whitfield and Derek Simmons presented to the C-suite. Market opportunity, consumer insights, brand vision, launch phases, channel">MKT-23 <small>tier 4</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f0fdf4">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-22</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">6 links</span>
+                    </div>
+                    <p class="desc">Reference document compiling certifications relevant to Renova (EN 13432, ASTM D6400, OK Compost, USDA BioPreferred, How2Compost). For each: what it covers, testing requirements, cost, and logo usage </p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="Working draft of product descriptions for the initial Renova lineup (compostable containers, plant-based cling wrap, bioplastic trash bags, sandwich bags). Each">MKT-04 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Memo from James Whitfield to Nathan Cross requesting legal review of all 18 sustainability claims planned for Renova materials. Structured as a table with claim">MKT-05 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Meridian's published 2024 Sustainability Report. Magazine-style publication: CEO letter, ESG metrics dashboard, progress on the 2030 roadmap, community investme">MKT-12 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Technology and product overview from NewForma's own files, received during due diligence. Covers their bioplastic formulations, feedstock sourcing, certificatio">MKT-13 <small>tier 4</small></span><span class="rel-tag rel-next-tier" title="Library of approved sustainability claims maintained jointly by marketing and legal. Table with exact approved language, supporting evidence, sign-off date, app">MKT-38 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fefce8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-06</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">5 links</span>
+                    </div>
+                    <p class="desc">Sales leave-behind document for retail buyer meetings. Covers the market opportunity, Renova's product range and certifications, the margin story, Meridian's manufacturing credibility, and marketing s</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="Working draft of product descriptions for the initial Renova lineup (compostable containers, plant-based cling wrap, bioplastic trash bags, sandwich bags). Each">MKT-04 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Externally-facing retail pitch deck. More visual than the Word leave-behind (MKT-06). Consumer trend data, product range with imagery, pricing and margins, Meri">MKT-26 <small>tier 3</small></span><span class="rel-tag rel-cross" title="SKU matrix and pricing for the Renova product line. Every SKU with product name, UPC, pack config, manufacturing cost, freight, wholesale price, retail price, a">MKT-32 <small>Finance</small></span><span class="rel-tag rel-next-tier" title="Meeting transcript and notes from a sales-marketing alignment call (May 12). Quick, action-oriented meeting. Transcript covers which retailers to target first, ">MKT-45 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Internal email from a sales rep recapping an initial Whole Foods buyer meeting. The buyer was interested but had specific requirements around certifications, pr">MKT-50 <small>tier 4</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fdf2f8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-34</span>
+                        <span class="file-type">Loop</span>
+                        <span class="degree-badge">5 links</span>
+                    </div>
+                    <p class="desc">Master project tracker for the Renova launch. Table with workstreams, tasks, owners, deadlines, status, and dependencies. 30-40 rows. A few marked &quot;At Risk&quot; with notes referencing other documents. The</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="Go-to-market plan for the Renova launch. Three phases (pre-launch, launch, sustain), channel strategy (DTC, Amazon, Whole Foods, Target), pricing framework, pro">MKT-02 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Planning document for Meridian's booth at Sustainability Expo 2025 (fictional trade show, Chicago, October). Booth layout, staffing schedule, collateral checkli">MKT-17 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Reference page listing all external vendors working on the Renova launch. Creative agency, PR firm, media buyer, event planner, web dev shop, 3PL partner, photo">MKT-40 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Meeting transcript and notes from the cross-functional launch readiness review (June 2). James, Derek, Tom Brennan, Nathan Cross, Carla Reyes, plus IT and Finan">MKT-47 <small>tier 2</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f5f3ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-52</span>
+                        <span class="file-type">Email</span>
+                        <span class="degree-badge">4 links</span>
+                    </div>
+                    <p class="desc">Thread between the web dev vendor and marketing. The vendor flags the website build is 10 days behind due to scope additions. Two options proposed. Derek escalates to James recommending the simplified</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="DTC website launch and Amazon entry plan. Site architecture, Amazon listing strategy, SEO plan, fulfillment setup (Tom Brennan's 3PL partnership), and launch we">MKT-29 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Sitemap and content plan for the Renova DTC website. Maps every page with content owner, copy status, design status, and SEO keywords. Links to the e-commerce d">MKT-39 <small>tier 4</small></span><span class="rel-tag rel-next-tier" title="Reference page listing all external vendors working on the Renova launch. Creative agency, PR firm, media buyer, event planner, web dev shop, 3PL partner, photo">MKT-40 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #ecfdf5">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-11</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Brief outlining the influencer and media partnership strategy. Three tiers of influencers with target partner counts and budget per tier, media targets, content expectations, measurement KPIs, and tot</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="Table showing influencer outreach and status, managed by the social media team. The kind of tracker the team updates after every outreach email with current sta">MKT-42 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Social media manager emails James requesting approval on three influencer contracts. Includes a summary of each deal. James approves two and asks a question abo">MKT-51 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fff7ed">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-21</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Event planning firm's proposal for the Renova launch event. Two venue options (NYC rooftop vs. LA gallery) with photos, catering, A/V, run-of-show, guest list tiers, and detailed budget. The firm reco</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="Planning page for the Renova launch event. Venue decision log (NYC selected, references MKT-21), guest list tiers, run-of-show draft, catering preferences, and ">MKT-41 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Event coordinator emails James with the final two venue options for the launch event. Side-by-side comparison of NYC vs. LA with a recommendation. James needs t">MKT-53 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+
+            </div>
+        </div>
+
+        <div class="flow-arrow">
+            <svg width="20" height="28" viewBox="0 0 20 28">
+                <path d="M10 0 L10 20 M4 15 L10 22 L16 15" stroke="currentColor"
+                      stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            then
+        </div>
+
+        <div class="tier">
+            <div class="tier-header">
+                <div class="tier-badge">2</div>
+                <div class="tier-text">
+                    <div class="tier-title">Tier 2 of 6</div>
+                    <div class="tier-hint">These files primarily reference tiers 1–1. Approve after those tiers are settled.</div>
+                </div>
+                <div class="tier-meta">
+                    <span class="meta-pill">8 files</span>
+                    <span class="meta-pill">7 clusters</span>
+                </div>
+            </div>
+            <div class="clusters">
+            <div class="cluster cluster-multi" style="--cluster-bg: #eff6ff">
+                <div class="cluster-label">Review together (2 files)</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-17</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">4 links</span>
+                    </div>
+                    <p class="desc">Planning document for Meridian's booth at Sustainability Expo 2025 (fictional trade show, Chicago, October). Booth layout, staffing schedule, collateral checklist, demo products, lead capture setup, a</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Sales leave-behind document for retail buyer meetings. Covers the market opportunity, Renova's product range and certifications, the margin story, Meridian's ma">MKT-06 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Updated 2025 Meridian corporate overview brochure. Company at a glance, segment summaries, global footprint map, leadership team, and a closing section on susta">MKT-18 <small>tier 6</small></span><span class="rel-tag rel-next-tier" title="Reference page listing all external vendors working on the Renova launch. Creative agency, PR firm, media buyer, event planner, web dev shop, 3PL partner, photo">MKT-40 <small>tier 3</small></span></div>
+                </div>
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-37</span>
+                        <span class="file-type">Loop</span>
+                        <span class="degree-badge">1 link</span>
+                    </div>
+                    <p class="desc">Running agenda and notes for the weekly marketing standup. Each week gets a new section with date, attendees, and round-robin updates. Shows 4-6 weeks of entries so you can see the launch evolving ove</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Master project tracker for the Renova launch. Table with workstreams, tasks, owners, deadlines, status, and dependencies. 30-40 rows. A few marked &quot;At Risk&quot; wit">MKT-34 <small>tier 1</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f0fdf4">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-09</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">8 links</span>
+                    </div>
+                    <p class="desc">Draft v2 of the Renova brand guidelines. Logo usage, color palette with hex codes, typography, photography style, tone of voice, and application examples.</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Working draft of product descriptions for the initial Renova lineup (compostable containers, plant-based cling wrap, bioplastic trash bags, sandwich bags). Each">MKT-04 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Round 2 packaging design concepts from the external agency. Three design directions (Earth Forward, Clean Science, Bold Impact), each shown across multiple prod">MKT-15 <small>tier 4</small></span><span class="rel-tag rel-next-tier" title="Feedback page where marketing, product, and leadership logged reactions to the Round 2 packaging designs (references MKT-15). Comments organized by design direc">MKT-36 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Carla Reyes emails James and Derek with notes from her call with NewForma's marketing lead in Munich. NewForma wants to know how the brand transition affects th">MKT-54 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fefce8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-14</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">6 links</span>
+                    </div>
+                    <p class="desc">Excerpt from a purchased industry report on the global sustainable packaging market (2025-2030). Market size, growth rate, regional breakdown, key drivers, material segmentation, and competitive dynam</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Competitive analysis of the sustainable consumer packaging market. Profiles 8 competitors (Novamont, TIPA, BioPak, Vegware, World Centric, Repurpose, Eco-Produc">MKT-08 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="The master strategy deck James Whitfield and Derek Simmons presented to the C-suite. Market opportunity, consumer insights, brand vision, launch phases, channel">MKT-23 <small>tier 4</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fdf2f8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-05</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">6 links</span>
+                    </div>
+                    <p class="desc">Memo from James Whitfield to Nathan Cross requesting legal review of all 18 sustainability claims planned for Renova materials. Structured as a table with claim language, supporting evidence, and a bl</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Reference document compiling certifications relevant to Renova (EN 13432, ASTM D6400, OK Compost, USDA BioPreferred, How2Compost). For each: what it covers, tes">MKT-22 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Library of approved sustainability claims maintained jointly by marketing and legal. Table with exact approved language, supporting evidence, sign-off date, app">MKT-38 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Meeting transcript and notes from the marketing-legal claims review session (May 5). Transcript of James and Derek walking through the claims table with Nathan ">MKT-44 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Thread between Nathan Cross and James Whitfield. Nathan sends back the claims review: 12 approved, 3 revised, 3 rejected. James replies pushing back on two of t">MKT-49 <small>tier 6</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f5f3ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-47</span>
+                        <span class="file-type">Meeting Transcript</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Meeting transcript and notes from the cross-functional launch readiness review (June 2). James, Derek, Tom Brennan, Nathan Cross, Carla Reyes, plus IT and Finance reps. Transcript of each person repor</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Master project tracker for the Renova launch. Table with workstreams, tasks, owners, deadlines, status, and dependencies. 30-40 rows. A few marked &quot;At Risk&quot; wit">MKT-34 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="DTC website launch and Amazon entry plan. Site architecture, Amazon listing strategy, SEO plan, fulfillment setup (Tom Brennan's 3PL partnership), and launch we">MKT-29 <small>tier 3</small></span><span class="rel-tag rel-prev-tier" title="Thread between the web dev vendor and marketing. The vendor flags the website build is 10 days behind due to scope additions. Two options proposed. Derek escala">MKT-52 <small>tier 1</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #ecfdf5">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-42</span>
+                        <span class="file-type">Loop</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Table showing influencer outreach and status, managed by the social media team. The kind of tracker the team updates after every outreach email with current status (Not Contacted / Reached Out / Negot</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Brief outlining the influencer and media partnership strategy. Three tiers of influencers with target partner counts and budget per tier, media targets, content">MKT-11 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Social media manager emails James requesting approval on three influencer contracts. Includes a summary of each deal. James approves two and asks a question abo">MKT-51 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fff7ed">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-41</span>
+                        <span class="file-type">Loop</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Planning page for the Renova launch event. Venue decision log (NYC selected, references MKT-21), guest list tiers, run-of-show draft, catering preferences, and a task checklist with owners. Budget tra</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Event planning firm's proposal for the Renova launch event. Two venue options (NYC rooftop vs. LA gallery) with photos, catering, A/V, run-of-show, guest list t">MKT-21 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Event coordinator emails James with the final two venue options for the launch event. Side-by-side comparison of NYC vs. LA with a recommendation. James needs t">MKT-53 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+
+            </div>
+        </div>
+
+        <div class="flow-arrow">
+            <svg width="20" height="28" viewBox="0 0 20 28">
+                <path d="M10 0 L10 20 M4 15 L10 22 L16 15" stroke="currentColor"
+                      stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            then
+        </div>
+
+        <div class="tier">
+            <div class="tier-header">
+                <div class="tier-badge">3</div>
+                <div class="tier-text">
+                    <div class="tier-title">Tier 3 of 6</div>
+                    <div class="tier-hint">These files primarily reference tiers 1–2. Approve after those tiers are settled.</div>
+                </div>
+                <div class="tier-meta">
+                    <span class="meta-pill">12 files</span>
+                    <span class="meta-pill">12 clusters</span>
+                </div>
+            </div>
+            <div class="clusters">
+            <div class="cluster " style="--cluster-bg: #eff6ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-38</span>
+                        <span class="file-type">Loop</span>
+                        <span class="degree-badge">6 links</span>
+                    </div>
+                    <p class="desc">Library of approved sustainability claims maintained jointly by marketing and legal. Table with exact approved language, supporting evidence, sign-off date, approved usage scope, and caveats. Cross-re</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Memo from James Whitfield to Nathan Cross requesting legal review of all 18 sustainability claims planned for Renova materials. Structured as a table with claim">MKT-05 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Meridian's published 2024 Sustainability Report. Magazine-style publication: CEO letter, ESG metrics dashboard, progress on the 2030 roadmap, community investme">MKT-12 <small>tier 5</small></span><span class="rel-tag rel-prev-tier" title="Reference document compiling certifications relevant to Renova (EN 13432, ASTM D6400, OK Compost, USDA BioPreferred, How2Compost). For each: what it covers, tes">MKT-22 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Meeting transcript and notes from the marketing-legal claims review session (May 5). Transcript of James and Derek walking through the claims table with Nathan ">MKT-44 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Thread between Nathan Cross and James Whitfield. Nathan sends back the claims review: 12 approved, 3 revised, 3 rejected. James replies pushing back on two of t">MKT-49 <small>tier 6</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f0fdf4">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-24</span>
+                        <span class="file-type">PPT</span>
+                        <span class="degree-badge">5 links</span>
+                    </div>
+                    <p class="desc">Creative brief deck sent to the external agency to kick off campaign development. Brand background, target persona profiles (two personas), key messages, mandatory inclusions, deliverables list, and t</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Draft v2 of the Renova brand guidelines. Logo usage, color palette with hex codes, typography, photography style, tone of voice, and application examples.">MKT-09 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Digital ad mockups for the Renova launch campaign exported as a PDF proof. Instagram, Facebook, Google Display, and two A/B copy options. Each mockup annotated ">MKT-19 <small>tier 4</small></span><span class="rel-tag rel-next-tier" title="Meeting transcript and notes from the agency's first creative presentation (May 18). Transcript captures the agency walking through three campaign concepts, the">MKT-46 <small>tier 5</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fefce8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-43</span>
+                        <span class="file-type">Meeting Transcript</span>
+                        <span class="degree-badge">5 links</span>
+                    </div>
+                    <p class="desc">Meeting transcript and notes from the CEO brand review (April 28). Transcript captures Elliot's reactions in real time. He's supportive overall but pushes back: make the NewForma technology story more</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Draft v2 of the Renova brand guidelines. Logo usage, color palette with hex codes, typography, photography style, tone of voice, and application examples.">MKT-09 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Round 2 packaging design concepts from the external agency. Three design directions (Earth Forward, Clean Science, Bold Impact), each shown across multiple prod">MKT-15 <small>tier 4</small></span><span class="rel-tag rel-next-tier" title="The master strategy deck James Whitfield and Derek Simmons presented to the C-suite. Market opportunity, consumer insights, brand vision, launch phases, channel">MKT-23 <small>tier 4</small></span><span class="rel-tag rel-next-tier" title="Cross-functional alignment presentation on sustainability communications. Covers the messaging hierarchy, risk areas (greenwashing, the Beaumont lawsuit contrad">MKT-25 <small>tier 4</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fdf2f8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-04</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">4 links</span>
+                    </div>
+                    <p class="desc">Working draft of product descriptions for the initial Renova lineup (compostable containers, plant-based cling wrap, bioplastic trash bags, sandwich bags). Each entry has a name, description, feature </p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Sales leave-behind document for retail buyer meetings. Covers the market opportunity, Renova's product range and certifications, the margin story, Meridian's ma">MKT-06 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Draft v2 of the Renova brand guidelines. Logo usage, color palette with hex codes, typography, photography style, tone of voice, and application examples.">MKT-09 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Technology and product overview from NewForma's own files, received during due diligence. Covers their bioplastic formulations, feedstock sourcing, certificatio">MKT-13 <small>tier 4</small></span><span class="rel-tag rel-prev-tier" title="Reference document compiling certifications relevant to Renova (EN 13432, ASTM D6400, OK Compost, USDA BioPreferred, How2Compost). For each: what it covers, tes">MKT-22 <small>tier 1</small></span><span class="rel-tag rel-cross" title="SKU matrix and pricing for the Renova product line. Every SKU with product name, UPC, pack config, manufacturing cost, freight, wholesale price, retail price, a">MKT-32 <small>Finance</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f5f3ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-26</span>
+                        <span class="file-type">PPT</span>
+                        <span class="degree-badge">4 links</span>
+                    </div>
+                    <p class="desc">Externally-facing retail pitch deck. More visual than the Word leave-behind (MKT-06). Consumer trend data, product range with imagery, pricing and margins, Meridian's reliability as a supplier, and ma</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Sales leave-behind document for retail buyer meetings. Covers the market opportunity, Renova's product range and certifications, the margin story, Meridian's ma">MKT-06 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Excerpt from a purchased industry report on the global sustainable packaging market (2025-2030). Market size, growth rate, regional breakdown, key drivers, mate">MKT-14 <small>tier 2</small></span><span class="rel-tag rel-cross" title="SKU matrix and pricing for the Renova product line. Every SKU with product name, UPC, pack config, manufacturing cost, freight, wholesale price, retail price, a">MKT-32 <small>Finance</small></span><span class="rel-tag rel-next-tier" title="Meeting transcript and notes from a sales-marketing alignment call (May 12). Quick, action-oriented meeting. Transcript covers which retailers to target first, ">MKT-45 <small>tier 5</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #ecfdf5">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-54</span>
+                        <span class="file-type">Email</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Carla Reyes emails James and Derek with notes from her call with NewForma's marketing lead in Munich. NewForma wants to know how the brand transition affects their customer relationships. Carla asks J</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="Internal communications plan for the NewForma acquisition and Renova launch, co-authored by James Whitfield and Lin Zhao. Three phases covering leadership talki">MKT-07 <small>tier 6</small></span><span class="rel-tag rel-prev-tier" title="Draft v2 of the Renova brand guidelines. Logo usage, color palette with hex codes, typography, photography style, tone of voice, and application examples.">MKT-09 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Internal deck on how NewForma's brand gets sunset and folded into Renova. What NewForma currently has, the 6-month transition plan, customer communications appr">MKT-30 <small>tier 5</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fff7ed">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-08</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Competitive analysis of the sustainable consumer packaging market. Profiles 8 competitors (Novamont, TIPA, BioPak, Vegware, World Centric, Repurpose, Eco-Products, plus the private-label threat). Each</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Competitive deep dive profiling 8-10 competitors in sustainable consumer packaging. Each gets 1-2 slides covering product range, pricing, distribution, digital ">MKT-28 <small>tier 4</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f0f9ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-40</span>
+                        <span class="file-type">Loop</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Reference page listing all external vendors working on the Renova launch. Creative agency, PR firm, media buyer, event planner, web dev shop, 3PL partner, photographer. Each with contact info, contrac</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Planning document for Meridian's booth at Sustainability Expo 2025 (fictional trade show, Chicago, October). Booth layout, staffing schedule, collateral checkli">MKT-17 <small>tier 2</small></span><span class="rel-tag rel-cross" title="Master marketing budget spreadsheet behind the PPT overview (MKT-27). Tabs for each channel with monthly phasing, vendor costs, and formulas rolling up to total">MKT-31 <small>Finance</small></span><span class="rel-tag rel-prev-tier" title="Master project tracker for the Renova launch. Table with workstreams, tasks, owners, deadlines, status, and dependencies. 30-40 rows. A few marked &quot;At Risk&quot; wit">MKT-34 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Thread between the web dev vendor and marketing. The vendor flags the website build is 10 days behind due to scope additions. Two options proposed. Derek escala">MKT-52 <small>tier 1</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fef2f2">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-29</span>
+                        <span class="file-type">PPT</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">DTC website launch and Amazon entry plan. Site architecture, Amazon listing strategy, SEO plan, fulfillment setup (Tom Brennan's 3PL partnership), and launch week promotions. Includes wireframe mockup</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-cross" title="SKU matrix and pricing for the Renova product line. Every SKU with product name, UPC, pack config, manufacturing cost, freight, wholesale price, retail price, a">MKT-32 <small>Finance</small></span><span class="rel-tag rel-next-tier" title="Sitemap and content plan for the Renova DTC website. Maps every page with content owner, copy status, design status, and SEO keywords. Links to the e-commerce d">MKT-39 <small>tier 4</small></span><span class="rel-tag rel-prev-tier" title="Thread between the web dev vendor and marketing. The vendor flags the website build is 10 days behind due to scope additions. Two options proposed. Derek escala">MKT-52 <small>tier 1</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f8fafc">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-35</span>
+                        <span class="file-type">Loop</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Working brainstorm notes where Derek and the copywriting team refine Renova messaging. Tagline options with checkmarks and strikethroughs, headline drafts, social bio text, and elevator pitches. Comme</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Draft v2 of the Renova brand guidelines. Logo usage, color palette with hex codes, typography, photography style, tone of voice, and application examples.">MKT-09 <small>tier 2</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #eff6ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-51</span>
+                        <span class="file-type">Email</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Social media manager emails James requesting approval on three influencer contracts. Includes a summary of each deal. James approves two and asks a question about the third.</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Brief outlining the influencer and media partnership strategy. Three tiers of influencers with target partner counts and budget per tier, media targets, content">MKT-11 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Table showing influencer outreach and status, managed by the social media team. The kind of tracker the team updates after every outreach email with current sta">MKT-42 <small>tier 2</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f0fdf4">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-53</span>
+                        <span class="file-type">Email</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Event coordinator emails James with the final two venue options for the launch event. Side-by-side comparison of NYC vs. LA with a recommendation. James needs to decide by Friday.</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Event planning firm's proposal for the Renova launch event. Two venue options (NYC rooftop vs. LA gallery) with photos, catering, A/V, run-of-show, guest list t">MKT-21 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Planning page for the Renova launch event. Venue decision log (NYC selected, references MKT-21), guest list tiers, run-of-show draft, catering preferences, and ">MKT-41 <small>tier 2</small></span></div>
+                </div>
+
+                </div>
+            </div>
+
+            </div>
+        </div>
+
+        <div class="flow-arrow">
+            <svg width="20" height="28" viewBox="0 0 20 28">
+                <path d="M10 0 L10 20 M4 15 L10 22 L16 15" stroke="currentColor"
+                      stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            then
+        </div>
+
+        <div class="tier">
+            <div class="tier-header">
+                <div class="tier-badge">4</div>
+                <div class="tier-text">
+                    <div class="tier-title">Tier 4 of 6</div>
+                    <div class="tier-hint">These files primarily reference tiers 1–3. Approve after those tiers are settled.</div>
+                </div>
+                <div class="tier-meta">
+                    <span class="meta-pill">8 files</span>
+                    <span class="meta-pill">8 clusters</span>
+                </div>
+            </div>
+            <div class="clusters">
+            <div class="cluster " style="--cluster-bg: #eff6ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-15</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">5 links</span>
+                    </div>
+                    <p class="desc">Round 2 packaging design concepts from the external agency. Three design directions (Earth Forward, Clean Science, Bold Impact), each shown across multiple product mockups and a shelf display renderin</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Draft v2 of the Renova brand guidelines. Logo usage, color palette with hex codes, typography, photography style, tone of voice, and application examples.">MKT-09 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Feedback page where marketing, product, and leadership logged reactions to the Round 2 packaging designs (references MKT-15). Comments organized by design direc">MKT-36 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Derek emails the marketing team confirming the final packaging design selection. Direction B with revisions. References the design concepts PDF (MKT-15) and the">MKT-48 <small>tier 6</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f0fdf4">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-23</span>
+                        <span class="file-type">PPT</span>
+                        <span class="degree-badge">5 links</span>
+                    </div>
+                    <p class="desc">The master strategy deck James Whitfield and Derek Simmons presented to the C-suite. Market opportunity, consumer insights, brand vision, launch phases, channel strategy, marketing budget ($4.2M), suc</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Go-to-market plan for the Renova launch. Three phases (pre-launch, launch, sustain), channel strategy (DTC, Amazon, Whole Foods, Target), pricing framework, pro">MKT-02 <small>tier 5</small></span><span class="rel-tag rel-next-tier" title="Summary of consumer research Meridian commissioned on sustainable packaging attitudes. 2,400 US consumers surveyed. Key findings on willingness to pay, trust in">MKT-03 <small>tier 5</small></span><span class="rel-tag rel-prev-tier" title="Excerpt from a purchased industry report on the global sustainable packaging market (2025-2030). Market size, growth rate, regional breakdown, key drivers, mate">MKT-14 <small>tier 2</small></span><span class="rel-tag rel-cross" title="Marketing budget overview for CFO approval. Total spend ($4.2M) broken down by channel with quarterly phasing, ROI projections, and industry benchmarks. Present">MKT-27 <small>Finance</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fefce8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-25</span>
+                        <span class="file-type">PPT</span>
+                        <span class="degree-badge">5 links</span>
+                    </div>
+                    <p class="desc">Cross-functional alignment presentation on sustainability communications. Covers the messaging hierarchy, risk areas (greenwashing, the Beaumont lawsuit contradicting the narrative), approval workflow</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Memo from James Whitfield to Nathan Cross requesting legal review of all 18 sustainability claims planned for Renova materials. Structured as a table with claim">MKT-05 <small>tier 2</small></span><span class="rel-tag rel-next-tier" title="Meridian's published 2024 Sustainability Report. Magazine-style publication: CEO letter, ESG metrics dashboard, progress on the 2030 roadmap, community investme">MKT-12 <small>tier 5</small></span><span class="rel-tag rel-prev-tier" title="Library of approved sustainability claims maintained jointly by marketing and legal. Table with exact approved language, supporting evidence, sign-off date, app">MKT-38 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Meeting transcript and notes from the marketing-legal claims review session (May 5). Transcript of James and Derek walking through the claims table with Nathan ">MKT-44 <small>tier 5</small></span><span class="rel-tag rel-cross" title="Status memo from Elena Ruiz to Nathan Cross and Elliot Nakamura on the Beaumont environmental class action. Case background (groundwater contamination allegatio">LEG-01 <small>Legal</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fdf2f8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-13</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">4 links</span>
+                    </div>
+                    <p class="desc">Technology and product overview from NewForma's own files, received during due diligence. Covers their bioplastic formulations, feedstock sourcing, certifications (EN 13432, ASTM D6400), and product c</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Working draft of product descriptions for the initial Renova lineup (compostable containers, plant-based cling wrap, bioplastic trash bags, sandwich bags). Each">MKT-04 <small>tier 3</small></span><span class="rel-tag rel-prev-tier" title="Excerpt from a purchased industry report on the global sustainable packaging market (2025-2030). Market size, growth rate, regional breakdown, key drivers, mate">MKT-14 <small>tier 2</small></span><span class="rel-tag rel-prev-tier" title="Reference document compiling certifications relevant to Renova (EN 13432, ASTM D6400, OK Compost, USDA BioPreferred, How2Compost). For each: what it covers, tes">MKT-22 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Internal deck on how NewForma's brand gets sunset and folded into Renova. What NewForma currently has, the 6-month transition plan, customer communications appr">MKT-30 <small>tier 5</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f5f3ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-50</span>
+                        <span class="file-type">Email</span>
+                        <span class="degree-badge">4 links</span>
+                    </div>
+                    <p class="desc">Internal email from a sales rep recapping an initial Whole Foods buyer meeting. The buyer was interested but had specific requirements around certifications, pricing, and a funded in-store demo progra</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Sales leave-behind document for retail buyer meetings. Covers the market opportunity, Renova's product range and certifications, the margin story, Meridian's ma">MKT-06 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Reference document compiling certifications relevant to Renova (EN 13432, ASTM D6400, OK Compost, USDA BioPreferred, How2Compost). For each: what it covers, tes">MKT-22 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Externally-facing retail pitch deck. More visual than the Word leave-behind (MKT-06). Consumer trend data, product range with imagery, pricing and margins, Meri">MKT-26 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Meeting transcript and notes from a sales-marketing alignment call (May 12). Quick, action-oriented meeting. Transcript covers which retailers to target first, ">MKT-45 <small>tier 5</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #ecfdf5">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-19</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Digital ad mockups for the Renova launch campaign exported as a PDF proof. Instagram, Facebook, Google Display, and two A/B copy options. Each mockup annotated with target audience and placement.</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="Social media content calendar for the pre-launch teaser campaign (June-August). Calendar grid format with posts by date and platform (Instagram, LinkedIn, TikTo">MKT-20 <small>tier 5</small></span><span class="rel-tag rel-prev-tier" title="Creative brief deck sent to the external agency to kick off campaign development. Brand background, target persona profiles (two personas), key messages, mandat">MKT-24 <small>tier 3</small></span><span class="rel-tag rel-cross" title="Media plan and spend tracker for the launch campaign. Each row is a placement (platform, ad unit, flight dates, impressions target, CPM, cost, actuals). Dashboa">MKT-33 <small>Finance</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fff7ed">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-28</span>
+                        <span class="file-type">PPT</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Competitive deep dive profiling 8-10 competitors in sustainable consumer packaging. Each gets 1-2 slides covering product range, pricing, distribution, digital presence, and recent moves. Ends with a </p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Competitive analysis of the sustainable consumer packaging market. Profiles 8 competitors (Novamont, TIPA, BioPak, Vegware, World Centric, Repurpose, Eco-Produc">MKT-08 <small>tier 3</small></span><span class="rel-tag rel-prev-tier" title="Excerpt from a purchased industry report on the global sustainable packaging market (2025-2030). Market size, growth rate, regional breakdown, key drivers, mate">MKT-14 <small>tier 2</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f0f9ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-39</span>
+                        <span class="file-type">Loop</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Sitemap and content plan for the Renova DTC website. Maps every page with content owner, copy status, design status, and SEO keywords. Links to the e-commerce deck (MKT-29).</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="DTC website launch and Amazon entry plan. Site architecture, Amazon listing strategy, SEO plan, fulfillment setup (Tom Brennan's 3PL partnership), and launch we">MKT-29 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+
+            </div>
+        </div>
+
+        <div class="flow-arrow">
+            <svg width="20" height="28" viewBox="0 0 20 28">
+                <path d="M10 0 L10 20 M4 15 L10 22 L16 15" stroke="currentColor"
+                      stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            then
+        </div>
+
+        <div class="tier">
+            <div class="tier-header">
+                <div class="tier-badge">5</div>
+                <div class="tier-text">
+                    <div class="tier-title">Tier 5 of 6</div>
+                    <div class="tier-hint">These files primarily reference tiers 1–4. Approve after those tiers are settled.</div>
+                </div>
+                <div class="tier-meta">
+                    <span class="meta-pill">9 files</span>
+                    <span class="meta-pill">6 clusters</span>
+                </div>
+            </div>
+            <div class="clusters">
+            <div class="cluster cluster-multi" style="--cluster-bg: #eff6ff">
+                <div class="cluster-label">Review together (2 files)</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-12</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">5 links</span>
+                    </div>
+                    <p class="desc">Meridian's published 2024 Sustainability Report. Magazine-style publication: CEO letter, ESG metrics dashboard, progress on the 2030 roadmap, community investment, supply chain initiatives, and a sect</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Memo from James Whitfield to Nathan Cross requesting legal review of all 18 sustainability claims planned for Renova materials. Structured as a table with claim">MKT-05 <small>tier 2</small></span><span class="rel-tag rel-prev-tier" title="Reference document compiling certifications relevant to Renova (EN 13432, ASTM D6400, OK Compost, USDA BioPreferred, How2Compost). For each: what it covers, tes">MKT-22 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Cross-functional alignment presentation on sustainability communications. Covers the messaging hierarchy, risk areas (greenwashing, the Beaumont lawsuit contrad">MKT-25 <small>tier 4</small></span><span class="rel-tag rel-prev-tier" title="Library of approved sustainability claims maintained jointly by marketing and legal. Table with exact approved language, supporting evidence, sign-off date, app">MKT-38 <small>tier 3</small></span></div>
+                </div>
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-44</span>
+                        <span class="file-type">Meeting Transcript</span>
+                        <span class="degree-badge">4 links</span>
+                    </div>
+                    <p class="desc">Meeting transcript and notes from the marketing-legal claims review session (May 5). Transcript of James and Derek walking through the claims table with Nathan and Elena line by line. Nathan approves </p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Memo from James Whitfield to Nathan Cross requesting legal review of all 18 sustainability claims planned for Renova materials. Structured as a table with claim">MKT-05 <small>tier 2</small></span><span class="rel-tag rel-prev-tier" title="Library of approved sustainability claims maintained jointly by marketing and legal. Table with exact approved language, supporting evidence, sign-off date, app">MKT-38 <small>tier 3</small></span><span class="rel-tag rel-next-tier" title="Thread between Nathan Cross and James Whitfield. Nathan sends back the claims review: 12 approved, 3 revised, 3 rejected. James replies pushing back on two of t">MKT-49 <small>tier 6</small></span><span class="rel-tag rel-cross" title="Status memo from Elena Ruiz to Nathan Cross and Elliot Nakamura on the Beaumont environmental class action. Case background (groundwater contamination allegatio">LEG-01 <small>Legal</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster cluster-multi" style="--cluster-bg: #f0fdf4">
+                <div class="cluster-label">Review together (2 files)</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-02</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Go-to-market plan for the Renova launch. Three phases (pre-launch, launch, sustain), channel strategy (DTC, Amazon, Whole Foods, Target), pricing framework, promotional calendar, and KPI targets. Writ</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="The master strategy deck James Whitfield and Derek Simmons presented to the C-suite. Market opportunity, consumer insights, brand vision, launch phases, channel">MKT-23 <small>tier 4</small></span><span class="rel-tag rel-cross" title="Marketing budget overview for CFO approval. Total spend ($4.2M) broken down by channel with quarterly phasing, ROI projections, and industry benchmarks. Present">MKT-27 <small>Finance</small></span><span class="rel-tag rel-cross" title="Master marketing budget spreadsheet behind the PPT overview (MKT-27). Tabs for each channel with monthly phasing, vendor costs, and formulas rolling up to total">MKT-31 <small>Finance</small></span><span class="rel-tag rel-prev-tier" title="Master project tracker for the Renova launch. Table with workstreams, tasks, owners, deadlines, status, and dependencies. 30-40 rows. A few marked &quot;At Risk&quot; wit">MKT-34 <small>tier 1</small></span></div>
+                </div>
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-03</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Summary of consumer research Meridian commissioned on sustainable packaging attitudes. 2,400 US consumers surveyed. Key findings on willingness to pay, trust in sustainability claims, purchase drivers</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-next-tier" title="Focus group research report from an external firm. Four groups (NYC, Chicago, LA, Portland) reacted to the Renova name, packaging concepts, pricing, and sustain">MKT-16 <small>tier 6</small></span><span class="rel-tag rel-prev-tier" title="The master strategy deck James Whitfield and Derek Simmons presented to the C-suite. Market opportunity, consumer insights, brand vision, launch phases, channel">MKT-23 <small>tier 4</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster cluster-multi" style="--cluster-bg: #fefce8">
+                <div class="cluster-label">Review together (2 files)</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-20</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Social media content calendar for the pre-launch teaser campaign (June-August). Calendar grid format with posts by date and platform (Instagram, LinkedIn, TikTok). Themes progress from teaser to revea</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Digital ad mockups for the Renova launch campaign exported as a PDF proof. Instagram, Facebook, Google Display, and two A/B copy options. Each mockup annotated ">MKT-19 <small>tier 4</small></span><span class="rel-tag rel-prev-tier" title="Creative brief deck sent to the external agency to kick off campaign development. Brand background, target persona profiles (two personas), key messages, mandat">MKT-24 <small>tier 3</small></span><span class="rel-tag rel-cross" title="Media plan and spend tracker for the launch campaign. Each row is a placement (platform, ad unit, flight dates, impressions target, CPM, cost, actuals). Dashboa">MKT-33 <small>Finance</small></span></div>
+                </div>
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-46</span>
+                        <span class="file-type">Meeting Transcript</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Meeting transcript and notes from the agency's first creative presentation (May 18). Transcript captures the agency walking through three campaign concepts, then the team's real-time reactions and deb</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Digital ad mockups for the Renova launch campaign exported as a PDF proof. Instagram, Facebook, Google Display, and two A/B copy options. Each mockup annotated ">MKT-19 <small>tier 4</small></span><span class="rel-tag rel-prev-tier" title="Creative brief deck sent to the external agency to kick off campaign development. Brand background, target persona profiles (two personas), key messages, mandat">MKT-24 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fdf2f8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-30</span>
+                        <span class="file-type">PPT</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Internal deck on how NewForma's brand gets sunset and folded into Renova. What NewForma currently has, the 6-month transition plan, customer communications approach, and timeline. The goal is to not l</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-next-tier" title="Internal communications plan for the NewForma acquisition and Renova launch, co-authored by James Whitfield and Lin Zhao. Three phases covering leadership talki">MKT-07 <small>tier 6</small></span><span class="rel-tag rel-prev-tier" title="Technology and product overview from NewForma's own files, received during due diligence. Covers their bioplastic formulations, feedstock sourcing, certificatio">MKT-13 <small>tier 4</small></span><span class="rel-tag rel-prev-tier" title="Carla Reyes emails James and Derek with notes from her call with NewForma's marketing lead in Munich. NewForma wants to know how the brand transition affects th">MKT-54 <small>tier 3</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f5f3ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-36</span>
+                        <span class="file-type">Loop</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Feedback page where marketing, product, and leadership logged reactions to the Round 2 packaging designs (references MKT-15). Comments organized by design direction from multiple people. Decision log </p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Round 2 packaging design concepts from the external agency. Three design directions (Earth Forward, Clean Science, Bold Impact), each shown across multiple prod">MKT-15 <small>tier 4</small></span><span class="rel-tag rel-next-tier" title="Derek emails the marketing team confirming the final packaging design selection. Direction B with revisions. References the design concepts PDF (MKT-15) and the">MKT-48 <small>tier 6</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #ecfdf5">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-45</span>
+                        <span class="file-type">Meeting Transcript</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Meeting transcript and notes from a sales-marketing alignment call (May 12). Quick, action-oriented meeting. Transcript covers which retailers to target first, the pitch sequence, pricing negotiation </p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Sales leave-behind document for retail buyer meetings. Covers the market opportunity, Renova's product range and certifications, the margin story, Meridian's ma">MKT-06 <small>tier 1</small></span><span class="rel-tag rel-prev-tier" title="Externally-facing retail pitch deck. More visual than the Word leave-behind (MKT-06). Consumer trend data, product range with imagery, pricing and margins, Meri">MKT-26 <small>tier 3</small></span><span class="rel-tag rel-prev-tier" title="Internal email from a sales rep recapping an initial Whole Foods buyer meeting. The buyer was interested but had specific requirements around certifications, pr">MKT-50 <small>tier 4</small></span></div>
+                </div>
+
+                </div>
+            </div>
+
+            </div>
+        </div>
+
+        <div class="flow-arrow">
+            <svg width="20" height="28" viewBox="0 0 20 28">
+                <path d="M10 0 L10 20 M4 15 L10 22 L16 15" stroke="currentColor"
+                      stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            then
+        </div>
+
+        <div class="tier">
+            <div class="tier-header">
+                <div class="tier-badge">6</div>
+                <div class="tier-text">
+                    <div class="tier-title">Tier 6 of 6</div>
+                    <div class="tier-hint">These files depend on all previous tiers. Approve them last.</div>
+                </div>
+                <div class="tier-meta">
+                    <span class="meta-pill">6 files</span>
+                    <span class="meta-pill">5 clusters</span>
+                </div>
+            </div>
+            <div class="clusters">
+            <div class="cluster cluster-multi" style="--cluster-bg: #eff6ff">
+                <div class="cluster-label">Review together (2 files)</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-07</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Internal communications plan for the NewForma acquisition and Renova launch, co-authored by James Whitfield and Lin Zhao. Three phases covering leadership talking points, employee announcements, NewFo</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Internal deck on how NewForma's brand gets sunset and folded into Renova. What NewForma currently has, the 6-month transition plan, customer communications appr">MKT-30 <small>tier 5</small></span><span class="rel-tag rel-prev-tier" title="Carla Reyes emails James and Derek with notes from her call with NewForma's marketing lead in Munich. NewForma wants to know how the brand transition affects th">MKT-54 <small>tier 3</small></span></div>
+                </div>
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-10</span>
+                        <span class="file-type">Word</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Draft press release announcing the Renova brand launch. Quotes from Elliot Nakamura and Carla Reyes, product lineup overview, and availability details. Still in draft - James wants to tighten the quot</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Foundational brand strategy document for Meridian Renova. Defines the target audience, brand personality, messaging pillars, and competitive positioning. Should">MKT-01 <small>tier 1</small></span><span class="rel-tag rel-same-tier" title="Internal communications plan for the NewForma acquisition and Renova launch, co-authored by James Whitfield and Lin Zhao. Three phases covering leadership talki">MKT-07 <small>tier 6</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f0fdf4">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-49</span>
+                        <span class="file-type">Email</span>
+                        <span class="degree-badge">3 links</span>
+                    </div>
+                    <p class="desc">Thread between Nathan Cross and James Whitfield. Nathan sends back the claims review: 12 approved, 3 revised, 3 rejected. James replies pushing back on two of the rejections. Professional but with a l</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Memo from James Whitfield to Nathan Cross requesting legal review of all 18 sustainability claims planned for Renova materials. Structured as a table with claim">MKT-05 <small>tier 2</small></span><span class="rel-tag rel-prev-tier" title="Library of approved sustainability claims maintained jointly by marketing and legal. Table with exact approved language, supporting evidence, sign-off date, app">MKT-38 <small>tier 3</small></span><span class="rel-tag rel-prev-tier" title="Meeting transcript and notes from the marketing-legal claims review session (May 5). Transcript of James and Derek walking through the claims table with Nathan ">MKT-44 <small>tier 5</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fefce8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-48</span>
+                        <span class="file-type">Email</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Derek emails the marketing team confirming the final packaging design selection. Direction B with revisions. References the design concepts PDF (MKT-15) and the feedback page (MKT-36). Notes the produ</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Round 2 packaging design concepts from the external agency. Three design directions (Earth Forward, Clean Science, Bold Impact), each shown across multiple prod">MKT-15 <small>tier 4</small></span><span class="rel-tag rel-prev-tier" title="Feedback page where marketing, product, and leadership logged reactions to the Round 2 packaging designs (references MKT-15). Comments organized by design direc">MKT-36 <small>tier 5</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #fdf2f8">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-16</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Focus group research report from an external firm. Four groups (NYC, Chicago, LA, Portland) reacted to the Renova name, packaging concepts, pricing, and sustainability messaging. Key findings on what </p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Summary of consumer research Meridian commissioned on sustainable packaging attitudes. 2,400 US consumers surveyed. Key findings on willingness to pay, trust in">MKT-03 <small>tier 5</small></span><span class="rel-tag rel-prev-tier" title="Round 2 packaging design concepts from the external agency. Three design directions (Earth Forward, Clean Science, Bold Impact), each shown across multiple prod">MKT-15 <small>tier 4</small></span></div>
+                </div>
+
+                </div>
+            </div>
+            <div class="cluster " style="--cluster-bg: #f5f3ff">
+                <div class="cluster-label">Independent file</div>
+                <div class="cluster-files">
+
+                <div class="file-card">
+                    <div class="file-header">
+                        <span class="file-id">MKT-18</span>
+                        <span class="file-type">PDF</span>
+                        <span class="degree-badge">2 links</span>
+                    </div>
+                    <p class="desc">Updated 2025 Meridian corporate overview brochure. Company at a glance, segment summaries, global footprint map, leadership team, and a closing section on sustainability and Renova. Used by sales, IR,</p>
+                    <div class="refs-label">References:</div>
+                    <div class="refs"><span class="rel-tag rel-prev-tier" title="Meridian's published 2024 Sustainability Report. Magazine-style publication: CEO letter, ESG metrics dashboard, progress on the 2030 roadmap, community investme">MKT-12 <small>tier 5</small></span></div>
+                </div>
+
+                </div>
+            </div>
+
+            </div>
+        </div>
+
+</body>
+</html>
